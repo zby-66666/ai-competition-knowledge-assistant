@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.assf.competition.mapper.AwardSubmissionMapper">
+    
+    <select id="selectAwardSummaryPage" resultType="com.assf.competition.domain.vo.AwardSummaryVO">
+        SELECT 
+            a.id,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            a.work_name AS workName,
+            sp.student_no AS leaderStudentNo,
+            sp.name AS leaderStudentName,
+            sp.college AS leaderStudentCollege,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.status,
+            tp.name AS reviewerName,
+            a.reviewed_at AS reviewedAt,
+            a.submitted_at AS submittedAt
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN teacher_profile tp ON a.reviewer_user_id = tp.user_id
+        <where>
+            <if test="query.year != null">
+                AND COALESCE(cy.year, a.external_competition_year) = #{query.year}
+            </if>
+            <if test="query.college != null and query.college != ''">
+                AND sp.college LIKE CONCAT('%', #{query.college}, '%')
+            </if>
+            <if test="query.competitionId != null">
+                AND cy.competition_id = #{query.competitionId}
+            </if>
+            <if test="query.awardCategory != null and query.awardCategory != ''">
+                AND a.award_category = #{query.awardCategory}
+            </if>
+            <if test="query.awardLevel != null and query.awardLevel != ''">
+                AND a.award_level = #{query.awardLevel}
+            </if>
+            <if test="query.status != null">
+                AND a.status = #{query.status}
+            </if>
+        </where>
+        ORDER BY a.submitted_at DESC, a.created_at DESC
+    </select>
+    
+    <select id="selectAwardSummaryList" resultType="com.assf.competition.domain.vo.AwardSummaryVO">
+        SELECT 
+            a.id,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            a.work_name AS workName,
+            sp.student_no AS leaderStudentNo,
+            sp.name AS leaderStudentName,
+            sp.college AS leaderStudentCollege,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.status,
+            tp.name AS reviewerName,
+            a.reviewed_at AS reviewedAt,
+            a.submitted_at AS submittedAt
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN teacher_profile tp ON a.reviewer_user_id = tp.user_id
+        <where>
+            <if test="query.year != null">
+                AND COALESCE(cy.year, a.external_competition_year) = #{query.year}
+            </if>
+            <if test="query.college != null and query.college != ''">
+                AND sp.college LIKE CONCAT('%', #{query.college}, '%')
+            </if>
+            <if test="query.competitionId != null">
+                AND cy.competition_id = #{query.competitionId}
+            </if>
+            <if test="query.awardCategory != null and query.awardCategory != ''">
+                AND a.award_category = #{query.awardCategory}
+            </if>
+            <if test="query.awardLevel != null and query.awardLevel != ''">
+                AND a.award_level = #{query.awardLevel}
+            </if>
+            <if test="query.status != null">
+                AND a.status = #{query.status}
+            </if>
+        </where>
+        ORDER BY a.submitted_at DESC, a.created_at DESC
+    </select>
+    
+    <select id="selectByLeaderUserId" resultType="com.assf.competition.domain.vo.SubmissionVO">
+        SELECT 
+            a.id,
+            a.competition_year_id AS competitionYearId,
+            a.source_type AS sourceType,
+            a.external_audit_status AS externalAuditStatus,
+            a.external_audit_comment AS externalAuditComment,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            COALESCE(cy.form_type, a.external_form_type) AS formType,
+            a.external_competition_description AS externalCompetitionDescription,
+            a.leader_student_user_id AS leaderStudentUserId,
+            sp.name AS leaderStudentName,
+            a.work_name AS workName,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.certificate_file_id AS certificateFileId,
+            a.certificate_no AS certificateNo,
+            a.submission_note AS submissionNote,
+            a.status,
+            a.reviewer_user_id AS reviewerUserId,
+            tp.name AS reviewerName,
+            a.review_comment AS reviewComment,
+            a.reviewed_at AS reviewedAt,
+            a.submitted_at AS submittedAt,
+            a.created_at AS createdAt
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN teacher_profile tp ON a.reviewer_user_id = tp.user_id
+        WHERE a.leader_student_user_id = #{leaderUserId}
+        ORDER BY a.created_at DESC
+    </select>
+    
+    <select id="selectSubmissionDetail" resultType="com.assf.competition.domain.vo.SubmissionVO">
+        SELECT 
+            a.id,
+            a.competition_year_id AS competitionYearId,
+            a.source_type AS sourceType,
+            a.external_audit_status AS externalAuditStatus,
+            a.external_audit_comment AS externalAuditComment,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            COALESCE(cy.form_type, a.external_form_type) AS formType,
+            a.external_competition_description AS externalCompetitionDescription,
+            a.leader_student_user_id AS leaderStudentUserId,
+            sp.name AS leaderStudentName,
+            a.work_name AS workName,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.certificate_file_id AS certificateFileId,
+            a.certificate_no AS certificateNo,
+            a.submission_note AS submissionNote,
+            a.status,
+            a.reviewer_user_id AS reviewerUserId,
+            tp.name AS reviewerName,
+            a.review_comment AS reviewComment,
+            a.reviewed_at AS reviewedAt,
+            a.submitted_at AS submittedAt,
+            a.created_at AS createdAt
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN teacher_profile tp ON a.reviewer_user_id = tp.user_id
+        WHERE a.id = #{id}
+    </select>
+    
+    <select id="selectReviewerSubmissions" resultType="com.assf.competition.domain.vo.SubmissionVO">
+        SELECT 
+            a.id,
+            a.competition_year_id AS competitionYearId,
+            a.source_type AS sourceType,
+            a.external_audit_status AS externalAuditStatus,
+            a.external_audit_comment AS externalAuditComment,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            COALESCE(cy.form_type, a.external_form_type) AS formType,
+            a.external_competition_description AS externalCompetitionDescription,
+            a.leader_student_user_id AS leaderStudentUserId,
+            sp.name AS leaderStudentName,
+            a.work_name AS workName,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.certificate_file_id AS certificateFileId,
+            a.submission_note AS submissionNote,
+            a.status,
+            a.reviewer_user_id AS reviewerUserId,
+            tp.name AS reviewerName,
+            a.review_comment AS reviewComment,
+            a.reviewed_at AS reviewedAt,
+            a.submitted_at AS submittedAt,
+            a.created_at AS createdAt
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN teacher_profile tp ON a.reviewer_user_id = tp.user_id
+        WHERE cy.review_teacher_user_id = #{reviewTeacherUserId}
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+        <if test="year != null">
+            AND cy.year = #{year}
+        </if>
+        <if test="competitionYearId != null">
+            AND a.competition_year_id = #{competitionYearId}
+        </if>
+        ORDER BY a.submitted_at DESC, a.created_at DESC
+    </select>
+    
+    <select id="statByCollege" resultType="com.assf.competition.domain.vo.StatVO">
+        SELECT
+            COALESCE(am.college, sp.college) AS name,
+            COUNT(*) AS count,
+            COALESCE(SUM(a.award_amount), 0) AS amount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN award_member am ON a.id = am.submission_id
+        LEFT JOIN student_profile sp ON COALESCE(am.student_user_id, a.leader_student_user_id) = sp.user_id
+        WHERE a.status = 2
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        GROUP BY COALESCE(am.college, sp.college)
+        HAVING name IS NOT NULL AND name != ''
+        ORDER BY count DESC
+    </select>
+    
+    <select id="statByYear" resultType="com.assf.competition.domain.vo.StatVO">
+        SELECT 
+            CAST(COALESCE(cy.year, a.external_competition_year) AS CHAR) AS name,
+            COUNT(*) AS count,
+            COALESCE(SUM(a.award_amount), 0) AS amount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        WHERE a.status = 2
+        GROUP BY CAST(COALESCE(cy.year, a.external_competition_year) AS CHAR)
+        ORDER BY CAST(COALESCE(cy.year, a.external_competition_year) AS CHAR) DESC
+    </select>
+    
+    <select id="statByLevel" resultType="com.assf.competition.domain.vo.StatVO">
+        SELECT 
+            a.award_level AS name,
+            COUNT(*) AS count,
+            COALESCE(SUM(a.award_amount), 0) AS amount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        WHERE a.status = 2
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        GROUP BY a.award_level
+        ORDER BY count DESC
+    </select>
+    
+    <select id="statAmountByCollege" resultType="com.assf.competition.domain.vo.StatVO">
+        SELECT
+            COALESCE(am.college, sp.college) AS name,
+            COUNT(*) AS count,
+            COALESCE(SUM(a.award_amount), 0) AS amount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN award_member am ON a.id = am.submission_id
+        LEFT JOIN student_profile sp ON COALESCE(am.student_user_id, a.leader_student_user_id) = sp.user_id
+        WHERE a.status = 2
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        GROUP BY COALESCE(am.college, sp.college)
+        HAVING name IS NOT NULL AND name != ''
+        ORDER BY amount DESC
+    </select>
+
+    <select id="statByMajor" resultType="com.assf.competition.domain.vo.StatVO">
+        SELECT
+            COALESCE(am.major, sp.major) AS name,
+            COUNT(*) AS count,
+            COALESCE(SUM(a.award_amount), 0) AS amount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN award_member am ON a.id = am.submission_id
+        LEFT JOIN student_profile sp ON COALESCE(am.student_user_id, a.leader_student_user_id) = sp.user_id
+        WHERE a.status = 2
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        <if test="college != null and college != ''">
+            AND COALESCE(am.college, sp.college) = #{college}
+        </if>
+        GROUP BY COALESCE(am.major, sp.major)
+        HAVING name IS NOT NULL AND name != ''
+        ORDER BY count DESC, amount DESC
+    </select>
+
+    <select id="statLevelTrend" resultType="com.assf.competition.domain.vo.LevelTrendVO">
+        SELECT
+            CAST(COALESCE(cy.year, a.external_competition_year) AS CHAR) AS year,
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN a.award_level = '一等奖' THEN 1 ELSE 0 END) AS firstPrizeCount,
+            SUM(CASE WHEN a.award_level = '二等奖' THEN 1 ELSE 0 END) AS secondPrizeCount,
+            SUM(CASE WHEN a.award_level = '三等奖' THEN 1 ELSE 0 END) AS thirdPrizeCount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        WHERE a.status = 2
+        <if test="college != null and college != ''">
+            AND EXISTS (
+                SELECT 1
+                FROM award_member am
+                WHERE am.submission_id = a.id
+                  AND am.college = #{college}
+            )
+        </if>
+        GROUP BY CAST(COALESCE(cy.year, a.external_competition_year) AS CHAR)
+        ORDER BY year DESC
+    </select>
+
+    <select id="statCollegeCompetitionOverview" resultType="com.assf.competition.domain.vo.CollegeCompetitionStatVO">
+        SELECT
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COUNT(*) AS awardCount,
+            COALESCE(SUM(a.award_amount), 0) AS awardAmount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        WHERE a.status = 2
+          AND EXISTS (
+              SELECT 1
+              FROM award_member am
+              WHERE am.submission_id = a.id
+                AND am.college = #{college}
+          )
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        GROUP BY COALESCE(c.name, a.external_competition_name)
+        ORDER BY awardCount DESC, awardAmount DESC
+    </select>
+
+    <select id="statStudentRanking" resultType="com.assf.competition.domain.vo.StudentRankingVO">
+        SELECT
+            COALESCE(am.student_user_id, sp.user_id) AS userId,
+            COALESCE(am.student_no, sp.student_no) AS studentNo,
+            COALESCE(am.name, sp.name) AS studentName,
+            COALESCE(am.college, sp.college) AS college,
+            COALESCE(am.major, sp.major) AS major,
+            COUNT(*) AS awardCount,
+            COALESCE(SUM(a.award_amount), 0) AS awardAmount,
+            SUM(CASE WHEN a.award_level = '一等奖' THEN 1 ELSE 0 END) AS firstPrizeCount,
+            SUM(CASE WHEN a.award_level = '二等奖' THEN 1 ELSE 0 END) AS secondPrizeCount,
+            SUM(CASE WHEN a.award_level = '三等奖' THEN 1 ELSE 0 END) AS thirdPrizeCount
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN award_member am ON a.id = am.submission_id
+        LEFT JOIN student_profile sp ON COALESCE(am.student_user_id, a.leader_student_user_id) = sp.user_id
+        WHERE a.status = 2
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        <if test="college != null and college != ''">
+            AND COALESCE(am.college, sp.college) = #{college}
+        </if>
+        <if test="major != null and major != ''">
+            AND COALESCE(am.major, sp.major) = #{major}
+        </if>
+        GROUP BY
+            COALESCE(am.student_user_id, sp.user_id),
+            COALESCE(am.student_no, sp.student_no),
+            COALESCE(am.name, sp.name),
+            COALESCE(am.college, sp.college),
+            COALESCE(am.major, sp.major)
+        HAVING userId IS NOT NULL
+        ORDER BY awardCount DESC, awardAmount DESC, firstPrizeCount DESC, secondPrizeCount DESC, thirdPrizeCount DESC
+    </select>
+
+    <select id="selectStudentAwardDetails" resultType="com.assf.competition.domain.vo.StudentAwardDetailVO">
+        SELECT
+            a.id AS submissionId,
+            COALESCE(am.student_user_id, sp.user_id) AS studentUserId,
+            COALESCE(am.student_no, sp.student_no) AS studentNo,
+            COALESCE(am.name, sp.name) AS studentName,
+            COALESCE(am.college, sp.college) AS college,
+            COALESCE(am.major, sp.major) AS major,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            a.work_name AS workName,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.submitted_at AS submittedAt,
+            CASE a.status
+                WHEN 0 THEN '草稿'
+                WHEN 1 THEN '已提交'
+                WHEN 2 THEN '已通过'
+                WHEN 3 THEN '已驳回'
+                ELSE '未知'
+            END AS statusDesc
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN award_member am ON a.id = am.submission_id
+        LEFT JOIN student_profile sp ON COALESCE(am.student_user_id, a.leader_student_user_id) = sp.user_id
+        WHERE a.status = 2
+          AND COALESCE(am.student_user_id, sp.user_id) = #{studentUserId}
+        <if test="year != null">
+            AND COALESCE(cy.year, a.external_competition_year) = #{year}
+        </if>
+        <if test="startYear != null">
+            AND COALESCE(cy.year, a.external_competition_year) <![CDATA[>=]]> #{startYear}
+        </if>
+        <if test="endYear != null">
+            AND COALESCE(cy.year, a.external_competition_year) <![CDATA[<=]]> #{endYear}
+        </if>
+        ORDER BY COALESCE(cy.year, a.external_competition_year) DESC, a.submitted_at DESC, a.created_at DESC
+    </select>
+
+    <select id="selectExternalAuditSubmissions" resultType="com.assf.competition.domain.vo.SubmissionVO">
+        SELECT
+            a.id,
+            a.competition_year_id AS competitionYearId,
+            a.source_type AS sourceType,
+            a.external_audit_status AS externalAuditStatus,
+            a.external_audit_comment AS externalAuditComment,
+            COALESCE(c.name, a.external_competition_name) AS competitionName,
+            COALESCE(cy.year, a.external_competition_year) AS year,
+            COALESCE(cy.form_type, a.external_form_type) AS formType,
+            a.external_competition_description AS externalCompetitionDescription,
+            a.leader_student_user_id AS leaderStudentUserId,
+            sp.name AS leaderStudentName,
+            a.work_name AS workName,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.certificate_file_id AS certificateFileId,
+            a.certificate_no AS certificateNo,
+            a.submission_note AS submissionNote,
+            a.status,
+            a.reviewer_user_id AS reviewerUserId,
+            tp.name AS reviewerName,
+            a.review_comment AS reviewComment,
+            a.reviewed_at AS reviewedAt,
+            a.submitted_at AS submittedAt,
+            a.created_at AS createdAt
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN teacher_profile tp ON a.reviewer_user_id = tp.user_id
+        WHERE a.source_type = 'EXTERNAL'
+        <if test="auditStatus != null">
+            AND a.external_audit_status = #{auditStatus}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                a.external_competition_name LIKE CONCAT('%', #{keyword}, '%')
+                OR sp.name LIKE CONCAT('%', #{keyword}, '%')
+                OR sp.student_no LIKE CONCAT('%', #{keyword}, '%')
+                OR a.work_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY a.submitted_at DESC, a.created_at DESC
+    </select>
+
+    <!-- 导出查询 -->
+    <select id="selectForExport" resultType="com.assf.competition.domain.vo.ExportSubmissionVO">
+        SELECT 
+            a.id,
+            a.competition_year_id AS competitionYearId,
+            c.name AS competitionName,
+            a.leader_student_user_id AS leaderStudentUserId,
+            a.work_name AS workName,
+            a.award_time AS awardTime,
+            a.award_category AS awardCategory,
+            a.award_level AS awardLevel,
+            a.award_amount AS awardAmount,
+            a.guidance_teacher_name AS guidanceTeacherName,
+            a.guidance_teacher_college AS guidanceTeacherCollege,
+            a.certificate_file_id AS certificateFileId,
+            sf.file_name AS certificateFileName,
+            a.status,
+            sp.student_no AS leaderStudentNo,
+            sp.name AS leaderName,
+            sp.college AS leaderCollege,
+            sp.major AS leaderMajor
+        FROM award_submission a
+        LEFT JOIN competition_year cy ON a.competition_year_id = cy.id
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN student_profile sp ON a.leader_student_user_id = sp.user_id
+        LEFT JOIN sys_file sf ON a.certificate_file_id = sf.id
+        WHERE a.competition_year_id IN
+        <foreach collection="competitionYearIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                sp.name LIKE CONCAT('%', #{keyword}, '%')
+                OR sp.student_no LIKE CONCAT('%', #{keyword}, '%')
+                OR a.work_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY a.competition_year_id, a.id
+    </select>
+</mapper>

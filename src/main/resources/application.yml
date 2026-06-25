@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/competition_award_mgmt?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3000ms
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+mybatis-plus:
+  mapper-locations: classpath:/mapper/**/*.xml
+  type-aliases-package: com.assf.competition.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#  global-config:
+#    db-config:
+#      id-type: auto
+#      logic-delete-field: deleted
+#      logic-delete-value: 1
+#      logic-not-delete-value: 0
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET:YourSuperSecretKeyForJWTTokenGenerationMustBeAtLeast256BitsLong2024}
+  expiration: 86400000  # 24小时
+
+# 文件上传配置
+file:
+  upload:
+    path: ${FILE_UPLOAD_PATH:Save uploaded file}
+    allowed-types: image/jpeg,image/png,image/gif,application/pdf
+
+# 数据脱敏配置
+data:
+  masking:
+    enabled: true  # 是否启用脱敏，false则返回明文
+
+# SpringDoc配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+ai:
+  rag:
+    ollama-base-url: http://localhost:11434
+    chat-model: qwen3:4b
+    embedding-model: bge-m3
+    knowledge-location: classpath:knowledge/competition-rules.txt
+    upload-dir: Save uploaded file/ai-knowledge
+    max-results: 3
+    min-score: 0.45
+
+logging:
+  level:
+    com.assf.competition: DEBUG
+    org.springframework.security: DEBUG
+
+# 团队赛配置
+team:
+  min-members: 2   # 团队最小人数（含队长）
+  max-members: 10  # 团队最大人数（含队长）

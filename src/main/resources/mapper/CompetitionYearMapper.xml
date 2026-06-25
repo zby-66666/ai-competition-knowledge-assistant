@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.assf.competition.mapper.CompetitionYearMapper">
+    
+    <select id="selectCompetitionYearPage" resultType="com.assf.competition.domain.vo.CompetitionYearVO">
+        SELECT 
+            cy.id,
+            cy.competition_id AS competitionId,
+            c.name AS competitionName,
+            cy.year,
+            cy.form_type AS formType,
+            cy.is_open AS isOpen,
+            cy.apply_start_at AS applyStartAt,
+            cy.apply_end_at AS applyEndAt,
+            cy.review_teacher_user_id AS reviewTeacherUserId,
+            tp.name AS reviewTeacherName,
+            cy.remark,
+            cy.created_at AS createdAt
+        FROM competition_year cy
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN teacher_profile tp ON cy.review_teacher_user_id = tp.user_id
+        <where>
+            <if test="competitionId != null">
+                AND cy.competition_id = #{competitionId}
+            </if>
+            <if test="year != null">
+                AND cy.year = #{year}
+            </if>
+        </where>
+        ORDER BY cy.year DESC, cy.created_at DESC
+    </select>
+    
+    <select id="selectCompetitionYearById" resultType="com.assf.competition.domain.vo.CompetitionYearVO">
+        SELECT 
+            cy.id,
+            cy.competition_id AS competitionId,
+            c.name AS competitionName,
+            cy.year,
+            cy.form_type AS formType,
+            cy.is_open AS isOpen,
+            cy.apply_start_at AS applyStartAt,
+            cy.apply_end_at AS applyEndAt,
+            cy.review_teacher_user_id AS reviewTeacherUserId,
+            tp.name AS reviewTeacherName,
+            cy.remark,
+            cy.created_at AS createdAt
+        FROM competition_year cy
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN teacher_profile tp ON cy.review_teacher_user_id = tp.user_id
+        WHERE cy.id = #{id}
+    </select>
+    
+    <select id="selectOpenCompetitionYears" resultType="com.assf.competition.domain.vo.CompetitionYearVO">
+        SELECT 
+            cy.id,
+            cy.competition_id AS competitionId,
+            c.name AS competitionName,
+            c.description AS competitionDescription,
+            cy.year,
+            cy.form_type AS formType,
+            cy.is_open AS isOpen,
+            cy.apply_start_at AS applyStartAt,
+            cy.apply_end_at AS applyEndAt,
+            cy.review_teacher_user_id AS reviewTeacherUserId,
+            tp.name AS reviewTeacherName,
+            cy.remark,
+            cy.created_at AS createdAt
+        FROM competition_year cy
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN teacher_profile tp ON cy.review_teacher_user_id = tp.user_id
+        WHERE cy.is_open = 1
+          AND NOW() BETWEEN cy.apply_start_at AND cy.apply_end_at
+        <if test="year != null">
+            AND cy.year = #{year}
+        </if>
+        ORDER BY cy.year DESC, cy.created_at DESC
+    </select>
+    
+    <select id="selectByReviewTeacher" resultType="com.assf.competition.domain.vo.CompetitionYearVO">
+        SELECT 
+            cy.id,
+            cy.competition_id AS competitionId,
+            c.name AS competitionName,
+            cy.year,
+            cy.form_type AS formType,
+            cy.is_open AS isOpen,
+            cy.apply_start_at AS applyStartAt,
+            cy.apply_end_at AS applyEndAt,
+            cy.review_teacher_user_id AS reviewTeacherUserId,
+            tp.name AS reviewTeacherName,
+            cy.remark,
+            cy.created_at AS createdAt
+        FROM competition_year cy
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN teacher_profile tp ON cy.review_teacher_user_id = tp.user_id
+        WHERE cy.review_teacher_user_id = #{reviewTeacherUserId}
+        ORDER BY cy.year DESC, cy.created_at DESC
+    </select>
+    
+    <select id="selectByReviewTeacherWithStats" resultType="com.assf.competition.domain.vo.ReviewerCompetitionYearVO">
+        SELECT 
+            cy.id,
+            cy.competition_id AS competitionId,
+            c.name AS competitionName,
+            c.description AS competitionDescription,
+            cy.year,
+            cy.form_type AS formType,
+            cy.is_open AS isOpen,
+            cy.apply_start_at AS applyStartAt,
+            cy.apply_end_at AS applyEndAt,
+            COALESCE(stats.pending_count, 0) AS pendingCount,
+            COALESCE(stats.approved_count, 0) AS approvedCount,
+            COALESCE(stats.rejected_count, 0) AS rejectedCount,
+            COALESCE(stats.total_count, 0) AS totalCount
+        FROM competition_year cy
+        LEFT JOIN competition c ON cy.competition_id = c.id
+        LEFT JOIN (
+            SELECT 
+                competition_year_id,
+                SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS pending_count,
+                SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END) AS approved_count,
+                SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS rejected_count,
+                COUNT(*) AS total_count
+            FROM award_submission
+            WHERE status > 0
+            GROUP BY competition_year_id
+        ) stats ON cy.id = stats.competition_year_id
+        WHERE cy.review_teacher_user_id = #{reviewTeacherUserId}
+        ORDER BY cy.year DESC, cy.created_at DESC
+    </select>
+</mapper>

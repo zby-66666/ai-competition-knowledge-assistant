@@ -1,0 +1,52 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Frontend
+前端/node_modules/
+前端/dist/
+前端/.vite/
+
+# Env / Config
+*.env
+*.env.local
+application-local.yml
+
+# Gemini
+.gemini/
+
+# Local coding assistants / workspace cache
+.cursor/
+.shared/
+
+# Generated documents, review renders, and local scratch output
+docs/*
+!docs/ai-competition-assistant/
+!docs/ai-competition-assistant/**
+docx_review_render/
+extracted_images/
+final_review/
+paper_render_check/
+review_work/
+tmp/
+Save uploaded file/

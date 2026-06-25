@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.assf.competition.mapper.TeacherProfileMapper">
+    
+    <select id="selectTeacherPage" resultType="com.assf.competition.domain.vo.TeacherProfileVO">
+        SELECT 
+            tp.id,
+            tp.user_id AS userId,
+            su.username,
+            tp.teacher_no AS teacherNo,
+            tp.name,
+            tp.college,
+            tp.title,
+            tp.major,
+            su.enabled,
+            tp.created_at AS createdAt
+        FROM teacher_profile tp
+        LEFT JOIN sys_user su ON tp.user_id = su.id
+        <where>
+            <if test="college != null and college != ''">
+                AND tp.college LIKE CONCAT('%', #{college}, '%')
+            </if>
+            <if test="teacherNo != null and teacherNo != ''">
+                AND tp.teacher_no LIKE CONCAT('%', #{teacherNo}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                AND tp.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY tp.created_at DESC
+    </select>
+    
+    <select id="selectTeacherByUserId" resultType="com.assf.competition.domain.vo.TeacherProfileVO">
+        SELECT 
+            tp.id,
+            tp.user_id AS userId,
+            su.username,
+            tp.teacher_no AS teacherNo,
+            tp.name,
+            tp.college,
+            tp.title,
+            tp.major,
+            su.enabled,
+            tp.created_at AS createdAt
+        FROM teacher_profile tp
+        LEFT JOIN sys_user su ON tp.user_id = su.id
+        WHERE tp.user_id = #{userId}
+    </select>
+</mapper>
